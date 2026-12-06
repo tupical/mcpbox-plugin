@@ -17,4 +17,6 @@ The user invoked `/mcpbox:close` (optionally with a task id or title in `$ARGUME
    comment, so no separate `daruma_comment` call. Fallback:
    `daruma_set_status status=done comment={ body: "<summary>", kind: "outcome" }`
    (the comment lands atomically with the transition).
+   When the completion schema includes `side_findings`, review them first and pass
+   `{reviewed:true, occurrence_ids:[…]}` on either transition. Use an empty list only after review.
 3. Confirm: `✓ closed <id> — <title>`. Do not touch other tasks.

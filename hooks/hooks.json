@@ -1,5 +1,5 @@
 {
-  "description": "mcpbox-claude hooks: proactive session summary with this agent's open tasks, capture/pipeline hints, a Stop gate against tasks left open without an outcome comment, and SessionEnd release of this session's claims",
+  "description": "mcpbox-claude hooks: proactive session summary with this agent's open tasks, capture/pipeline hints, a claim-before-edit gate (advisory by default), a Stop gate against tasks left open without an outcome comment, and SessionEnd release of this session's claims",
   "hooks": {
     "SessionStart": [
       {
@@ -47,6 +47,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "^(Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell|mcp__.*serena.*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/edit-gate.mjs\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -60,7 +70,7 @@
         ]
       },
       {
-        "matcher": ".*daruma_(plan_drain_next|ready_drain|claim|plan_materialize|set_status|comment)$",
+        "matcher": ".*daruma_(plan_drain_next|ready_drain|claim|plan_materialize|set_status|comment|release|complete)$",
         "hooks": [
           {
             "type": "command",

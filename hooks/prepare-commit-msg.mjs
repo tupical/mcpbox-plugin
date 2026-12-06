@@ -1,11 +1,7 @@
 #!/usr/bin/env node
-// git prepare-commit-msg: add "Daruma-Task: <id>" for the work/<id> branch or
-// the tasks this agent session claimed. Installed by `mcpbox-claude git-hook
-// install`; any failure leaves the message untouched and the commit proceeds.
-import { pathToFileURL } from "node:url";
+// git prepare-commit-msg: Daruma-Task trailers; a failure only goes to stderr.
+// Entry only: hooks/bootstrap.mjs loads hooks/impl/prepare-commit-msg.mjs and reports any
+// failure to the host instead of exiting 1.
+import { runHook } from "./bootstrap.mjs";
 
-import { prepareCommitMsg } from "../lib/git-trailer.mjs";
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  prepareCommitMsg({ messageFile: process.argv[2] }).catch(() => {}).finally(() => process.exit(0));
-}
+runHook(import.meta.url, null, function () { return import("./impl/prepare-commit-msg.mjs"); });

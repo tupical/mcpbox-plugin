@@ -1,31 +1,23 @@
 ---
 name: mcpbox-mode
-description: Set how strictly raw ideas route through the mcpbox maturity pipeline (off | lite | full).
+description: Set MCPBox prompt hints (off | lite | full).
 ---
 
 The user invoked `/mcpbox:mode` with `$ARGUMENTS` = `off` | `lite` | `full` (empty → show current).
 
 ## What each level does
 
-Mode sets how eagerly to suggest `mcpbox_pipeline_run`: `off` never, `lite` only when asked, `full` for any substantive request.
+Mode sets how eagerly to suggest `mcpbox_pipeline_run`: `off` hides pipeline hints, `lite` matches explicit intents, `full` also reminds you to skip tracking operational work.
 
 - **off** — no pipeline nudging; don't raise the pipeline on your own.
 - **lite** (default) — nudge toward the pipeline only when the input explicitly mentions it
   (pipeline / maturity / handoff / конвейер …).
-- **full** — assess every substantive request for **rawness**. A raw idea, hypothesis, or
-  undecided direction matures through the pipeline (`mcpbox_pipeline_run` → handoff)
-  before it becomes a task.
-
-The mode only tunes how actively you *offer* the pipeline. It does not change where work
-lands — that is the MCP server's routing rule: decided-and-bounded work and
-follow-ups extending a run that already handed off go straight to daruma; raw material — and
-anything belonging to a run still in flight — goes through the pipeline.
+- **full** — add the operational reminder to matched intents. Unmatched prompts stay silent. Pipeline and advisor calls are optional in every mode.
 
 The level persists across sessions (stored in `~/.agents/mcpbox/mode`) and is read by the
 UserPromptSubmit hook, which injects the matching reminder on each prompt.
 
-Codex/Cursor/Kimi/OpenCode have no such hook: their `*-init` command writes the mode into the
-MCP URL (`?mode=`), so re-run it after changing the mode.
+Hosts with a configured MCP URL record its `?mode=` in metrics. Re-run the host’s `*-init` command to refresh that URL.
 
 ## Steps
 

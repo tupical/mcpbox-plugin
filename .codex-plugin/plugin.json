@@ -1,7 +1,7 @@
 {
   "name": "mcpbox",
-  "version": "0.1.28",
-  "description": "MCPBox for Codex: the mcpbox task tracker and idea pipeline behind one MCP server.",
+  "version": "0.1.29",
+  "description": "MCPBox for Codex: Daruma plans and project memory over MCP.",
   "author": {
     "name": "tupical"
   },
@@ -10,8 +10,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "MCPBox",
-    "shortDescription": "Task tracker + maturity pipeline for agents.",
-    "longDescription": "One MCP endpoint (https://mcpbox.ru/v1/mcp) with the mcpbox task tracker (tasks and plans) and the idea pipeline. Ships the policy and command workflows as Codex skills.",
+    "shortDescription": "Daruma plans and project memory for agents.",
+    "longDescription": "One MCP endpoint (https://mcpbox.ru/v1/mcp) with Daruma tasks, project memory, and an optional workflow for exploring ideas. Ships the policy and command workflows as Codex skills.",
     "developerName": "tupical",
     "category": "Productivity",
     "websiteURL": "https://mcpbox.ru"

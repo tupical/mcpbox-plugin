@@ -1,11 +1,10 @@
 ---
-description: Open an mcpbox pipeline run from a raw idea; it ends as a daruma task via handoff.
+description: Open an mcpbox pipeline run from a raw idea; hand off a ready action packet to Daruma.
 ---
 
 The user invoked `/mcpbox:pipeline-run` with a raw idea/request in `$ARGUMENTS`.
 
-The run turns the idea into a ready task; the task is created **only** via handoff,
-never by materializing it directly.
+Only a ready action packet can become a task through handoff. Report a terminal run without a packet and stop.
 
 ## Steps
 
@@ -18,7 +17,8 @@ never by materializing it directly.
    `run_id` immediately while the run proceeds in the background. Poll
    `mcpbox_trace_get { run_id }` until the status is no longer `running`.
 3. On failure, report the reason from `mcpbox_trace_get`; do not hand off an
-   incomplete run. Recovery: a run `failed` at layer L → retry with
+   incomplete run. For `needs_input`, show the recorded question and use
+   `mcpbox_pipeline_answer` with the user’s answer before continuing. Recovery: a run `failed` at layer L → retry with
    `mcpbox_pipeline_advance { run_id, layer: L }` after fixing the input; fujin
    `not_ready` → advance from `yatagarasu`; or ask the owner. Never
    `daruma_plan_materialize` the idea directly to get around a failed run.

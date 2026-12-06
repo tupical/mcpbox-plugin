@@ -3,10 +3,11 @@
 //
 // Subcommands:
 //   mcpbox-claude init [--dir DIR]      Write the managed CLAUDE.md policy block
-//                                       (daruma tracker + full pipeline). Idempotent.
+//                                       (Daruma plans and optional idea pipeline). Idempotent.
 //   mcpbox-claude uninit [--dir DIR]    Remove the managed policy block.
-//   mcpbox-claude doctor [--json]       Check the mcpbox MCP server + policy are wired.
-//   mcpbox-claude mode [off|lite|full]  Get/set pipeline strictness (raw-idea routing).
+//   mcpbox-claude doctor [--json]       Check the mcpbox MCP server + policy are wired,
+//                                       and run the mcpbox hooks the way their host does.
+//   mcpbox-claude mode [off|lite|full]  Get/set prompt hints.
 //   mcpbox-claude --version | --help
 //
 // ponytail: no orchestrator (start/team-from-plan) or self-update here — the
@@ -46,6 +47,7 @@ import {
 } from "../lib/cursor.mjs";
 import { installKimi, removeKimi } from "../lib/kimi.mjs";
 import { installCodexHooks, installCursorHooks, removeCodexHooks, removeCursorHooks } from "../lib/harness-hooks.mjs";
+import { formatHookReport, hookReport } from "../lib/hook-doctor.mjs";
 import { installOpencode, removeOpencode } from "../lib/opencode.mjs";
 import { readMode, writeMode, MODES } from "../lib/mode.mjs";
 import { installGitHook, prepareCommitMsg, removeGitHook } from "../lib/git-trailer.mjs";
@@ -57,7 +59,7 @@ const HELP = `mcpbox-claude v${pkg.version} — MCPBox agent harness (Claude / C
 
 Usage:
   mcpbox-claude init [--dir DIR]        Write the managed CLAUDE.md policy block
-                                        (daruma tracker + full pipeline). Idempotent.
+                                        (Daruma plans and optional idea pipeline). Idempotent.
   mcpbox-claude uninit [--dir DIR]      Remove the managed CLAUDE.md policy block.
   mcpbox-claude codex-init [--dir DIR]  Write AGENTS.md policy, ~/.codex/config.toml
                                         [mcp_servers.mcpbox], the mcpbox skill
@@ -81,9 +83,12 @@ Usage:
                                           opencode.json. Idempotent.
   mcpbox-claude opencode-uninit [--dir DIR]
   mcpbox-claude doctor [--json]         Check the mcpbox MCP server + policy are wired.
+                                        Runs the mcpbox entries of ~/.codex/hooks.json,
+                                        ~/.cursor/hooks.json and ~/.claude/settings.json
+                                        as the host would and prints exit code + stderr.
   mcpbox-claude login                   Pair this machine so hooks load project knowledge.
   mcpbox-claude logout                  Forget the pairing token.
-  mcpbox-claude mode [off|lite|full]    Get/set pipeline strictness (how raw ideas route).
+  mcpbox-claude mode [off|lite|full]    Get/set prompt hints.
   mcpbox-claude git-hook [install|uninstall] [--dir DIR]
                                         Manage the git prepare-commit-msg hook that adds
                                         "Daruma-Task: <id>" trailers (work/<id> branch or
@@ -121,6 +126,7 @@ const VERB = {
   "removed-file": "Removed",
   missing: "No mcpbox block found at",
   malformed: "Left alone (broken or repeated mcpbox markers — fix by hand):",
+  linked: "Left alone (symlink/hardlink — edit the real file by hand):",
 };
 
 async function cmdInit(rest) {
@@ -277,11 +283,11 @@ function mcpServerPresent() {
 async function cmdMode(rest) {
   const [arg] = rest;
   if (!arg || arg === "--show") {
-    process.stdout.write(`mcpbox pipeline mode: ${readMode()} (${MODES.join(" | ")})\n`);
+    process.stdout.write(`mcpbox prompt-hint mode: ${readMode()} (${MODES.join(" | ")})\n`);
     return;
   }
   const m = await writeMode(arg); // throws on invalid → caught by main().catch
-  process.stdout.write(`✓ mcpbox pipeline mode: ${m}\n`);
+  process.stdout.write(`✓ mcpbox prompt-hint mode: ${m}\n`);
 }
 
 // Pairs this machine with a workspace so hooks can put its project knowledge
@@ -342,6 +348,9 @@ async function cmdDoctor(rest) {
   const competing = await competingPolicyPaths({ projectDir });
   // Not required: without it hooks hint at the knowledge instead of loading it.
   const paired = (await readCredentials()) !== null;
+  // Diagnosis only, not part of READY: a broken hook does not unwire the
+  // server or the policy, and the section names its own fix.
+  const hooks = await hookReport({ cwd: resolve(projectDir ?? process.cwd()) });
 
   if (json) {
     process.stdout.write(JSON.stringify({
@@ -357,6 +366,7 @@ async function cmdDoctor(rest) {
       cursor_rule_stale_paths: cursorStale,
       knowledge_paired: paired,
       policy_server: policyServer,
+      hooks,
     }) + "\n");
   } else {
     const mark = (v) => (v === true ? "✓" : v === false ? "✗" : "?");
@@ -373,10 +383,13 @@ async function cmdDoctor(rest) {
         cursorStale.map((p) => `  ${p} (stale — run: mcpbox-claude cursor-init)\n`).join("") +
         competing.map((p) => `  ! ${p} also holds a daruma CLI policy block — keep one\n`).join("") +
         `Project knowledge: ${paired ? "✓ paired" : "hint only — run: npx -y @mcpbox/mcpbox-claude login"}\n` +
+        formatHookReport(hooks) +
         `${ready ? "READY" : "NOT READY — run: npx @mcpbox/mcpbox setup"}\n`
     );
   }
-  process.exit(ready ? 0 : 1);
+  // A pipe is asynchronous on macOS: exiting right after the write cuts the
+  // report at the first 8 KiB. Same flush as hooks/bootstrap.mjs.
+  process.stdout.write("", () => process.exit(ready ? 0 : 1));
 }
 
 // The marketplace repo is private, so `claude plugin marketplace add

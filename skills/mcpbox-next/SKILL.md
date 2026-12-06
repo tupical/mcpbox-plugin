@@ -8,10 +8,10 @@ to the user/agent to actually execute it.
 
 ## Steps
 
-1. Resolve project (`daruma_workspace_info` → `default_project`).
-2. Active plan: `daruma_plan_list` with `status = "active"`, `sort = "updated"`,
+1. Resolve the project as in `/mcpbox:tasks`.
+2. Active plan: `daruma_plan_list` with the resolved project_id, `status = "active"`, `sort = "updated"`,
    `limit = 1` — the most recently updated plan (the default order is by creation).
-   If none, stop with "no active plan — decided work: `daruma_plan_materialize`; raw idea: `/mcpbox:pipeline-run`".
+   If none, stop with "no active plan — decided work: `daruma_plan_materialize`; optional exploration: `/mcpbox:pipeline-run`".
 3. `daruma_plan_drain_next` with the plan id. The server atomically picks the next
    ready (unblocked) task and claims it for this session; it returns null when no
    unclaimed ready task remains. Keep the returned `run_id`: the server opened that
@@ -41,6 +41,7 @@ to the user/agent to actually execute it.
      then daruma_run_abort run_id=<run_id> reason=<reason>
    ```
 
+   When the completion schema includes `side_findings`, review and include them as in `/mcpbox:close`.
    An open run keeps the plan from auto-closing after its last task; the
    `plan_close_blocked_by_run` warning names it in `details.run_id`.
 

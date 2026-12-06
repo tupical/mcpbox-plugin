@@ -1,13 +1,13 @@
 ---
 name: mcpbox-mine
-description: Show mcpbox tasks currently claimed / in progress for this session.
+description: Show project tasks in progress or in review.
 ---
 
 The user invoked `/mcpbox:mine`.
 
 ## Steps
 
-1. Resolve project (`daruma_workspace_info` → `default_project`).
+1. Resolve project as in `/mcpbox:tasks`.
 2. `daruma_list project_id=<resolved> status="in_progress,in_review" limit=30`.
-3. Render the same compact table as `/mcpbox:tasks`, titled `## In progress — <N>`.
-4. If empty: "nothing claimed — `/mcpbox:next` to claim the next ready task." Read-only.
+3. Render the same compact table as `/mcpbox:tasks`, titled `## Project tasks in progress or in review — <N>`. These are project-wide tasks, not necessarily claimed by this session. If the response has more pages, say so.
+4. If empty: "No project tasks in progress or in review." On error, print it verbatim. Read-only.

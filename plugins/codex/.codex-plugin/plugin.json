@@ -1,0 +1,19 @@
+{
+  "name": "mcpbox",
+  "version": "0.1.30",
+  "description": "MCPBox for Codex: Daruma plans and project memory over MCP.",
+  "author": {
+    "name": "tupical"
+  },
+  "homepage": "https://mcpbox.ru",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "MCPBox",
+    "shortDescription": "Daruma plans and project memory for agents.",
+    "longDescription": "One MCP endpoint (https://mcpbox.ru/v1/mcp) with Daruma tasks, project memory, and an optional workflow for exploring ideas. Ships the policy and command workflows as Codex skills.",
+    "developerName": "tupical",
+    "category": "Productivity",
+    "websiteURL": "https://mcpbox.ru"
+  }
+}

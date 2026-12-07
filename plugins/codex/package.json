@@ -1,0 +1,18 @@
+{
+  "name": "@mcpbox/mcpbox-codex",
+  "version": "0.1.30",
+  "description": "MCPBox policy, skills and hooks for Codex",
+  "type": "module",
+  "bin": { "mcpbox-codex": "bin/mcpbox-codex.mjs" },
+  "files": ["bin/", "lib/", "hooks/", "skills/", ".codex-plugin/plugin.json", ".agents/plugins/marketplace.json", ".mcp.json", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "prepack": "node scripts/sync-version.mjs --check && node scripts/bundle.mjs",
+    "postpack": "node scripts/bundle.mjs --restore",
+    "postpublish": "bash ../../scripts/publish-marketplace.sh codex",
+    "version": "node scripts/sync-version.mjs && git add .codex-plugin/plugin.json ../core/lib/version.mjs"
+  },
+  "publishConfig": { "access": "public" },
+  "license": "UNLICENSED"
+}

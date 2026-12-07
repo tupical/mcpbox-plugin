@@ -1,0 +1,32 @@
+{
+  "name": "@mcpbox/mcpbox-claude",
+  "version": "0.1.30",
+  "description": "MCPBox agent harness for Claude Code: managed policy (Daruma plans, project memory, optional idea pipeline), hooks, and slash commands over the single mcpbox MCP server.",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "mcpbox-claude": "bin/mcpbox-claude.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "commands/",
+    "hooks/",
+    ".claude-plugin/",
+    ".mcp.json",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "prepack": "node scripts/bundle.mjs",
+    "postpack": "node scripts/bundle.mjs --restore",
+    "postpublish": "bash scripts/publish-marketplace.sh",
+    "version": "node scripts/sync-version.mjs && git add ../core/lib/version.mjs .claude-plugin/plugin.json"
+  },
+  "license": "UNLICENSED"
+}

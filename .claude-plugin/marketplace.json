@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "mcpbox-claude",
-      "source": "./",
+      "source": "./plugins/claude",
       "description": "MCPBox for Claude Code: the mcpbox task tracker and idea pipeline over one MCP server (https://mcpbox.ru/v1/mcp). Ships /mcpbox:* commands, session hooks, and a managed CLAUDE.md policy."
     }
   ]

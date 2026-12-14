@@ -1,0 +1,52 @@
+name: Architecture
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  deslop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install deslop-please
+        working-directory: ${{ runner.temp }}
+        run: cargo install --locked --git https://github.com/deterministic-machines/deslop-please.git --rev 18337978d886e819c96e540740fe81cf1ec11c1f deslop-please
+      - name: Reject new structural diagnostics
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          base=${BASE_SHA:-}
+          if [[ -z $base || $base =~ ^0+$ ]]; then
+            base=$(git rev-parse HEAD^)
+          fi
+          git rev-parse --verify --end-of-options "$base^{commit}"
+          # Use the same root name for JS diagnostic keys in both revisions.
+          for side in before after; do
+            rev=$base
+            if [[ $side == after ]]; then rev=HEAD; fi
+            dir="$tmp/$side/project"
+            mkdir -p "$dir"
+            git archive "$rev" | tar -x -C "$dir"
+            (
+              cd "$dir"
+              # Detect nested JS and Python even when the only root manifest is Cargo.toml.
+              for manifest in package.json pyproject.toml .ignore; do
+                test ! -L "$manifest"
+              done
+              if [[ ! -f package.json ]]; then echo '{}' > package.json; fi
+              if [[ ! -f pyproject.toml ]]; then touch pyproject.toml; fi
+              echo '!**' > .ignore
+              if [[ $side == before ]]; then
+                deslop-please --ignore time-in-test --update-allow "$tmp/base.allow"
+              else
+                deslop-please --ignore time-in-test --allow "$tmp/base.allow"
+              fi
+            )
+          done
